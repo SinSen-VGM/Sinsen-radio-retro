@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0812">
+  <title>SinSen Radio Retro · Song Requests</title>
+  <style>
+    :root{
+      --bg:#07040a;
+      --bg2:#0e0812;
+      --panel:#120d18;
+      --panel2:#1a1224;
+      --line:#2b1d3a;
+      --line2:rgba(255,255,255,.08);
+      --text:#f7f1ff;
+      --muted:#b6a8c9;
+      --accent:#43f0b1;
+      --accent2:#8b5cf6;
+      --accent3:#ffcc33;
+      --danger:#ff6f91;
+      --ok:#67f5c1;
+      --shadow:0 20px 60px rgba(0,0,0,.45);
+      --cardW:280px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      min-height:100vh;
+      font-family:Segoe UI, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(139,92,246,.16), transparent 30%),
+        radial-gradient(circle at 100% 20%, rgba(67,240,177,.08), transparent 24%),
+        linear-gradient(180deg,var(--bg),var(--bg2));
+      letter-spacing:.01em;
+    }
+    .crt{
+      position:fixed; inset:0; pointer-events:none;
+      background:
+        repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+        radial-gradient(circle at center, transparent 55%, rgba(0,0,0,.22) 100%);
+      opacity:.22;
+      mix-blend-mode:soft-light;
+    }
+    .wrap{
+      width:min(1440px, calc(100% - 20px));
+      margin:auto;
+      padding:20px 0 40px;
+    }
+    .topbar{
+      display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+      padding:14px 18px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      position:relative; overflow:hidden;
+    }
+    .topbar::after{
+      content:"";
+      position:absolute; right:-70px; top:-70px;
+      width:220px; height:220px; border-radius:50%;
+      background:radial-gradient(circle, rgba(67,240,177,.11), transparent 70%);
+      pointer-events:none;
+    }
+    .brand{display:flex; align-items:center; gap:14px; min-width:0}
+    .logo-wrap{
+      width:68px; height:68px; display:grid; place-items:center;
+      border-radius:16px;
+      background:linear-gradient(135deg, rgba(67,240,177,.12), rgba(139,92,246,.18));
+      border:1px solid var(--line2);
+      box-shadow:inset 0 0 22px rgba(255,255,255,.03);
+      flex:0 0 auto;
+    }
+    .logo{
+      max-width:52px; max-height:52px; width:auto; height:auto; object-fit:contain;
+      filter:drop-shadow(0 0 10px rgba(67,240,177,.18));
+    }
+    .brand h1{margin:0; font-size:1.5rem; letter-spacing:-.03em; line-height:1; text-shadow:0 0 16px rgba(139,92,246,.18)}
+    .brand p{margin:6px 0 0; color:var(--muted); font-size:.92rem}
+    .top-actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{
+      border:0; border-radius:12px; padding:11px 14px; cursor:pointer; font-weight:700;
+      background:var(--accent); color:#06110e;
+      transition:transform .12s ease, filter .12s ease, background .12s ease, opacity .12s ease;
+      box-shadow:0 8px 24px rgba(67,240,177,.12);
+      text-decoration:none; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+    .btn.secondary{background:#181120; color:var(--text); border:1px solid var(--line); box-shadow:none}
+    .btn.gold{background:var(--accent3); color:#241b03; box-shadow:0 8px 24px rgba(255,204,51,.15)}
+    .btn.ok{background:var(--ok); color:#06110d}
+    .mini-input, input, select{
+      background:#0d0912; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+    }
+    input:focus, select:focus{border-color:rgba(67,240,177,.5); box-shadow:0 0 0 3px rgba(67,240,177,.08)}
+    .layout{display:grid; grid-template-columns:320px 1fr; gap:16px; margin-top:14px}
+    .sidebar,.stage{
+      border:1px solid var(--line); border-radius:22px;
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+      overflow:hidden; box-shadow:var(--shadow);
+    }
+    .panel-head{
+      padding:14px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:.82rem;
+      text-transform:uppercase; letter-spacing:.12em;
+      background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    }
+    .side-body{padding:16px; display:grid; gap:12px}
+    .field{display:grid; gap:6px}
+    .field label{font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+    .actions-grid{display:grid; grid-template-columns:1fr; gap:10px}
+    .help{
+      color:var(--muted); font-size:.84rem; line-height:1.45; padding:12px;
+      border:1px solid var(--line); border-radius:12px; background:#0c0811;
+    }
+    .status{
+      margin:0 16px 16px; padding:11px 12px; border:1px solid var(--line); border-radius:12px;
+      color:var(--muted); background:rgba(255,255,255,.02); white-space:pre-wrap;
+    }
+    .status.ok{color:#dbfff2; border-color:rgba(67,240,177,.25); background:rgba(67,240,177,.08)}
+    .status.err{color:#ffd7de; border-color:rgba(255,111,145,.25); background:rgba(255,111,145,.08)}
+    .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .stat{padding:12px; border:1px solid var(--line); border-radius:14px; background:#0d0912}
+    .stat .k{font-size:.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+    .stat .v{margin-top:6px; font-size:1.28rem; font-weight:800; letter-spacing:-.03em}
+    .catalog{
+      padding:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(var(--cardW),1fr)); gap:14px;
+    }
+    .game{border:1px solid var(--line); border-radius:18px; overflow:hidden; background:#0e0913; position:relative}
+    .game::before{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, transparent, rgba(0,0,0,.10))}
+    .cover{aspect-ratio:4/3; background:#0b0710; position:relative; border-bottom:1px solid var(--line)}
+    .cover img{width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.96) contrast(1.04)}
+    .cover-empty{
+      width:100%; height:100%; display:grid; place-items:center; text-align:center; color:var(--muted); padding:20px;
+      background:linear-gradient(135deg, rgba(139,92,246,.15), rgba(67,240,177,.10));
+    }
+    .overlay{
+      position:absolute; left:10px; right:10px; bottom:10px; display:flex; justify-content:space-between; gap:8px; align-items:center;
+    }
+    .pill{
+      display:inline-flex; align-items:center; min-height:29px; padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.1); background:rgba(7,4,10,.76); backdrop-filter:blur(8px);
+      font-size:.75rem; text-transform:uppercase; letter-spacing:.08em;
+    }
+    .pill.count{background:rgba(67,240,177,.94); color:#07110d; border-color:transparent; font-weight:800}
+    .game-body{padding:12px}
+    .game-title{font-weight:800; font-size:1.06rem; letter-spacing:-.02em; line-height:1.1}
+    .game-meta{color:var(--muted); margin-top:4px; font-size:.88rem}
+    details{margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0c0811}
+    summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; padding:11px 12px; font-weight:700}
+    summary::-webkit-details-marker{display:none}
+    .tracks{padding:0 8px 8px; display:grid; gap:8px}
+    .track{
+      display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+      padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:#0f0a14;
+    }
+    .track-name{min-width:0}
+    .track-title{font-weight:700; font-size:.93rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .track-sub{margin-top:3px; color:var(--muted); font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    .empty{
+      margin:20px; padding:30px; text-align:center; border:1px dashed var(--line); border-radius:14px;
+      color:var(--muted); background:rgba(255,255,255,.015);
+    }
+    .load-more-wrap{padding:0 16px 20px; display:none}
+    .load-more-wrap.show{display:block}
+    .footer-note{padding:0 16px 16px; color:var(--muted); font-size:.84rem}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}}
+    @media(max-width:760px){.catalog{grid-template-columns:1fr}.top-actions{width:100%}.wrap{width:min(100%, calc(100% - 12px))}}
+  </style>
+</head>
+<body>
+<div class="crt"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-wrap">
+        <img src="sinsen radio3.png" class="logo" alt="SinSen Radio Retro">
+      </div>
+      <div>
+        <h1>SinSen Radio Retro</h1>
+        <p>Catálogo de música retro para el chat del stream</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <input id="commandPrefix" class="mini-input" value="!sr" style="width:78px">
+      <button class="btn secondary" id="copyPrefixBtn" type="button">Copiar comando</button>
+      <a class="btn secondary" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Arriba</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="panel-head">Panel de selección</div>
+      <div class="side-body">
+        <div class="field">
+          <label for="search">Buscar</label>
+          <input id="search" type="search" placeholder="Juego, consola o canción">
+        </div>
+
+        <div class="field">
+          <label for="consoleFilter">Consola</label>
+          <select id="consoleFilter">
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sortBy">Orden</label>
+          <select id="sortBy">
+            <option value="album-asc">Juego A-Z</option>
+            <option value="album-desc">Juego Z-A</option>
+            <option value="tracks-desc">Más canciones</option>
+            <option value="tracks-asc">Menos canciones</option>
+            <option value="console-asc">Consola A-Z</option>
+          </select>
+        </div>
+
+        <div class="actions-grid">
+          <button class="btn secondary" id="refreshBtn" type="button">Recargar catálogo</button>
+          <button class="btn secondary" id="resetBtn" type="button">Limpiar filtros</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Juegos</div><div class="v" id="gamesCount">0</div></div>
+          <div class="stat"><div class="k">Temas</div><div class="v" id="tracksCount">0</div></div>
+          <div class="stat"><div class="k">Consolas</div><div class="v" id="consolesCount">0</div></div>
+          <div class="stat"><div class="k">Fuente</div><div class="v" id="sourceMode" style="font-size:1rem">Auto</div></div>
+        </div>
+
+        <div class="help">
+          El catálogo se carga automáticamente desde <code>song_catalog_grouped.js</code> o <code>song_catalog_grouped.json</code>.
+          <br><br>
+          <strong>Pedir</strong> copia el texto listo para pegar en el chat.
+          <br><br>
+          Esta versión está preparada para internet y móvil.
+        </div>
+      </div>
+
+      <div id="status" class="status">Listo. Cargando catálogo automático...</div>
+    </aside>
+
+    <main class="stage">
+      <div class="panel-head">Selección de juegos</div>
+      <div id="catalog" class="catalog"></div>
+      <div class="load-more-wrap" id="loadMoreWrap">
+        <button class="btn gold" id="loadMoreBtn" type="button">Cargar más</button>
+      </div>
+      <div id="empty" class="empty">No hay catálogo cargado.</div>
+      <div class="footer-note">Consejo: comprime las portadas antes de subirlas para que cargue más rápido.</div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  const els = {
+    search: document.getElementById('search'),
+    consoleFilter: document.getElementById('consoleFilter'),
+    sortBy: document.getElementById('sortBy'),
+    commandPrefix: document.getElementById('commandPrefix'),
+    copyPrefixBtn: document.getElementById('copyPrefixBtn'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    catalog: document.getElementById('catalog'),
+    empty: document.getElementById('empty'),
+    status: document.getElementById('status'),
+    gamesCount: document.getElementById('gamesCount'),
+    tracksCount: document.getElementById('tracksCount'),
+    consolesCount: document.getElementById('consolesCount'),
+    sourceMode: document.getElementById('sourceMode'),
+    loadMoreWrap: document.getElementById('loadMoreWrap'),
+    loadMoreBtn: document.getElementById('loadMoreBtn')
+  };
+
+  let rawGames = [];
+  let sourceMode = 'Auto';
+  let visibleCount = 24;
+  const STEP = 24;
+
+  function setStatus(text, type){
+    els.status.textContent = text;
+    els.status.className = 'status' + (type ? ' ' + type : '');
+    els.sourceMode.textContent = sourceMode;
+  }
+
+  function norm(v){ return (v || '').toString().trim(); }
+  function low(v){ return norm(v).toLowerCase(); }
+
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+
+  function fillConsoleFilter(games){
+    const current = els.consoleFilter.value;
+    const consoles = Array.from(new Set(games.map(g => g.console).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'es'));
+    els.consoleFilter.innerHTML = '<option value="">Todas</option>' + consoles.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+    if (consoles.indexOf(current) !== -1) els.consoleFilter.value = current;
+  }
+
+  function normalizeCatalogShape(input){
+    let games = [];
+    if (Array.isArray(input)) {
+      games = input;
+    } else if (input && Array.isArray(input.games)) {
+      games = input.games;
+    } else if (input && Array.isArray(input.items)) {
+      const groups = new Map();
+      input.items.forEach(item => {
+        const album = norm(item.album || item.game || 'Sin juego');
+        const consoleName = norm(item.console || 'Desconocida');
+        const key = low(album + '||' + consoleName);
+        if (!groups.has(key)) groups.set(key, { album: album, console: consoleName, cover: item.cover || '', tracks: [] });
+        groups.get(key).tracks.push({ title: norm(item.title || 'Sin título'), artist: norm(item.artist || '') });
+      });
+      games = Array.from(groups.values());
+    }
+
+    return games.map(g => ({
+      album: norm(g.album || g.game || 'Sin juego'),
+      console: norm(g.console || 'Desconocida'),
+      cover: norm(g.cover || g.coverPath || ''),
+      tracks: Array.isArray(g.tracks)
+        ? g.tracks.map(t => ({ title: norm(t.title || t.name || 'Sin título'), artist: norm(t.artist || '') })).filter(t => t.title)
+        : []
+    })).filter(g => g.album && g.tracks.length);
+  }
+
+  function getCommand(game, track){
+    return norm(els.commandPrefix.value || '!sr') + ' ' + game.album + ' - ' + track.title;
+  }
+
+  async function copyText(text, btn){
+    try{
+      await navigator.clipboard.writeText(text);
+      if (btn){
+        const old = btn.textContent;
+        btn.textContent = 'Copiado';
+        btn.classList.add('ok');
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove('ok');
+        }, 1000);
+      }
+    }catch(e){
+      window.prompt('Copia manualmente este texto:', text);
+    }
+  }
+
+  function updateStats(games){
+    const visibleTracks = games.reduce((n,g) => n + g.tracks.length, 0);
+    const visibleConsoles = new Set(games.map(g => g.console).filter(Boolean)).size;
+    els.gamesCount.textContent = String(games.length);
+    els.tracksCount.textContent = String(visibleTracks);
+    els.consolesCount.textContent = String(visibleConsoles);
+    els.sourceMode.textContent = sourceMode;
+  }
+
+  function getFilteredGames(){
+    const q = low(els.search.value);
+    const consoleVal = low(els.consoleFilter.value);
+    const sortVal = els.sortBy.value;
+
+    let games = rawGames.filter(g => {
+      const matchConsole = !consoleVal || low(g.console) === consoleVal;
+      if (!matchConsole) return false;
+      if (!q) return true;
+      if (low(g.album).includes(q) || low(g.console).includes(q)) return true;
+      return g.tracks.some(t => low(t.title).includes(q) || low(t.artist).includes(q));
+    });
+
+    games.sort((a,b) => {
+      switch(sortVal){
+        case 'album-desc': return b.album.localeCompare(a.album, 'es');
+        case 'tracks-desc': return b.tracks.length - a.tracks.length || a.album.localeCompare(b.album, 'es');
+        case 'tracks-asc': return a.tracks.length - b.tracks.length || a.album.localeCompare(b.album, 'es');
+        case 'console-asc': return a.console.localeCompare(b.console, 'es') || a.album.localeCompare(b.album, 'es');
+        default: return a.album.localeCompare(b.album, 'es');
+      }
+    });
+    return games;
+  }
+
+  function render(){
+    const games = getFilteredGames();
+    updateStats(games);
+
+    if (!games.length){
+      els.catalog.innerHTML = '';
+      els.loadMoreWrap.className = 'load-more-wrap';
+      els.empty.style.display = 'block';
+      els.empty.textContent = rawGames.length ? 'No hay resultados con los filtros actuales.' : 'No hay catálogo cargado.';
+      return;
+    }
+
+    els.empty.style.display = 'none';
+    const slice = games.slice(0, visibleCount);
+
+    els.catalog.innerHTML = slice.map((game, gi) => {
+      const coverHtml = game.cover
+        ? '<img loading="lazy" src="' + encodeURI(game.cover) + '" alt="' + escapeHtml(game.album) + '">'
+        : '<div class="cover-empty">Sin portada<br>' + escapeHtml(game.album) + '</div>';
+
+      const tracksHtml = game.tracks.map((track, ti) => {
+        const cmd = escapeHtml(getCommand(game, track));
+        return '<div class="track">' +
+          '<div class="track-name">' +
+            '<div class="track-title">' + escapeHtml(track.title) + '</div>' +
+            (track.artist ? '<div class="track-sub">' + escapeHtml(track.artist) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn copy-btn" data-id="' + gi + '-' + ti + '" data-command="' + cmd + '" type="button">Pedir</button>' +
+        '</div>';
+      }).join('');
+
+      return '<article class="game">' +
+        '<div class="cover">' +
+          coverHtml +
+          '<div class="overlay">' +
+            '<div class="pill">' + escapeHtml(game.console || 'Desconocida') + '</div>' +
+            '<div class="pill count">' + game.tracks.length + ' temas</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="game-body">' +
+          '<div class="game-title">' + escapeHtml(game.album) + '</div>' +
+          '<div class="game-meta">' + escapeHtml(game.console || 'Desconocida') + '</div>' +
+          '<details>' +
+            '<summary><span>Seleccionar canciones</span><span>' + game.tracks.length + '</span></summary>' +
+            '<div class="tracks">' + tracksHtml + '</div>' +
+          '</details>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', function(){
+        copyText(btn.getAttribute('data-command'), btn);
+      });
+    });
+
+    els.loadMoreWrap.className = slice.length < games.length ? 'load-more-wrap show' : 'load-more-wrap';
+  }
+
+  function applyCatalog(data, modeLabel){
+    try{
+      const games = normalizeCatalogShape(data);
+      sourceMode = modeLabel;
+      if (!games.length){
+        rawGames = [];
+        fillConsoleFilter([]);
+        setStatus('El catálogo existe, pero no contiene juegos válidos.', 'err');
+        render();
+        return;
+      }
+      rawGames = games;
+      visibleCount = STEP;
+      fillConsoleFilter(rawGames);
+      setStatus('Catálogo cargado: ' + rawGames.length + ' juegos.', 'ok');
+      render();
+    }catch(err){
+      sourceMode = modeLabel;
+      setStatus('No pude procesar el catálogo.\n' + (err && err.message ? err.message : String(err)), 'err');
+    }
+  }
+
+  async function loadCatalogAuto(){
+    setStatus('Buscando catálogo automático...');
+    try{
+      const jsResp = await fetch('song_catalog_grouped.js', {cache:'no-store'});
+      if (jsResp.ok){
+        const jsText = await jsResp.text();
+        try{
+          const sandbox = {};
+          const fn = new Function('window','globalThis','self', jsText + '; return typeof SONG_CATALOG !== "undefined" ? SONG_CATALOG : (typeof window !== "undefined" && window.SONG_CATALOG ? window.SONG_CATALOG : null);');
+          const data = fn(sandbox, sandbox, sandbox);
+          if (data) {
+            applyCatalog(data, 'song_catalog_grouped.js');
+            return;
+          }
+        }catch(e){}
+      }
+    }catch(e){}
+
+    try{
+      const jsonResp = await fetch('song_catalog_grouped.json', {cache:'no-store'});
+      if (!jsonResp.ok) throw new Error('No encontrado');
+      const data = await jsonResp.json();
+      applyCatalog(data, 'song_catalog_grouped.json');
+      return;
+    }catch(e){
+      rawGames = [];
+      sourceMode = 'Sin catálogo';
+      setStatus('No encontré song_catalog_grouped.js ni song_catalog_grouped.json en la carpeta pública.', 'err');
+      render();
+    }
+  }
+
+  els.search.addEventListener('input', function(){ visibleCount = STEP; render(); });
+  els.consoleFilter.addEventListener('change', function(){ visibleCount = STEP; render(); });
+  els.sortBy.addEventListener('change', function(){ visibleCount = STEP; render(); });
+  els.copyPrefixBtn.addEventListener('click', function(e){ copyText(norm(els.commandPrefix.value || '!sr'), e.currentTarget); });
+  els.resetBtn.addEventListener('click', function(){
+    els.search.value = '';
+    els.consoleFilter.value = '';
+    els.sortBy.value = 'album-asc';
+    visibleCount = STEP;
+    render();
+  });
+  els.refreshBtn.addEventListener('click', function(){ loadCatalogAuto(); });
+  els.loadMoreBtn.addEventListener('click', function(){ visibleCount += STEP; render(); });
+
+  loadCatalogAuto();
+})();
+</script>
+</body>
+</html>
